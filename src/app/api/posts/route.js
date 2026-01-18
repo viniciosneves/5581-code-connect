@@ -86,6 +86,7 @@ export async function POST(request) {
         })
         
         if (existingPost) {
+            logger.error("Tentativa de criar post com slug duplicado!", {slug})
             throw new Error(`Já existe um post com o slug "${slug}"`)
         }
 
