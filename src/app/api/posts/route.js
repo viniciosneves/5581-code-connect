@@ -4,6 +4,8 @@ import { put } from '@vercel/blob'
 import { options } from '../auth/[...nextauth]/options'
 import db from '../../../../prisma/db'
 import TurndownService from 'turndown'
+import logger from '@/logger'
+import { headers } from '../../../../next.config'
 
 function generateSlug(title) {
     return title
@@ -39,6 +41,9 @@ export async function POST(request) {
     const session = await getServerSession(options)
 
     if (!session || !session.user) {
+        logger.warn('Tentativa de criar um post quando não autenticado', {
+            headers: Object.fromEntries(request.headers)
+        })
         return NextResponse.json({ error: 'Não autorizado' }, { status: 401 })
     }
 

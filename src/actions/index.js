@@ -66,22 +66,35 @@ export async function postReply(parent, formData) {
 
 export async function createUser (formData) {
 
+    const name = formData.get('name');
+    const email = formData.get('email');
+
     try {
-        console.log('Iniciando cadastro de usuario')
+        logger.info('Iniciando cadastro de usuario', {
+            name,
+            email
+        })
 
         const hashedPassword = bcrypt.hashSync(formData.get('password'), 10)
 
         await db.user.create({
             data: {
-                name: formData.get('name'),
-                email: formData.get('email'),
+                name,
+                email,
                 password: hashedPassword
             }
         })
 
-        console.log('Cadastro finalizado')
+        logger.info('Cadastro finalizado', {
+            name,
+            email
+        })
     } catch (error) {
-        console.log('Falha ao criar usuario =>', error)
+        logger.error('Falha ao criar usuario =>', {
+            name,
+            email,
+            error
+        })
         return
     }
 
