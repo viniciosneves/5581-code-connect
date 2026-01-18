@@ -1,15 +1,18 @@
 import { createLogger, format, transports } from 'winston';
 
 const logger = createLogger({
-  level: 'info',
-  format: format.json(),
+  level: process.env.LOG_LEVEL | 'info',
+  format: format.combine(
+    format.timestamp('YYYY-MM-DDTHH:mm:ss.sssZ'),
+    format.errors({ stack: true }),
+    format.json()
+  ),
+  defaultMeta: {
+    service: 'code-connect',
+    env: process.env.NODE_ENV | 'development'
+  },
   transports: [
-    //
-    // - Write all logs with importance level of `error` or less to `error.log`
-    // - Write all logs with importance level of `info` or less to `combined.log`
-    //
-    new transports.File({ filename: 'error.log', level: 'error' }),
-    new transports.File({ filename: 'combined.log' }),
+    new transports.Console(),
   ],
 });
 

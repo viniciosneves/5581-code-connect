@@ -7,8 +7,12 @@ import { options } from "@/app/api/auth/[...nextauth]/options";
 import { redirect } from "next/navigation";
 
 import bcrypt from 'bcrypt'
+import logger from "@/logger";
 
 export async function incrementThumbsUp(post) {
+
+    logger.debug('Incrementando o like do post', { postId: post.id, slug: post.slug })
+
     await db.post.update({
         where: {
             id: post.id
