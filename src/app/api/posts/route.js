@@ -5,7 +5,8 @@ import { options } from '../auth/[...nextauth]/options'
 import db from '../../../../prisma/db'
 import TurndownService from 'turndown'
 import logger from '@/logger'
-import { headers } from '../../../../next.config'
+
+const tracer = global.__tracer__
 
 function generateSlug(title) {
     return title
@@ -63,18 +64,44 @@ export async function POST(request) {
 
         // Converter HTML para Markdown
         const body = htmlToMarkdown(bodyHtml)
-        
+
         // Converter código HTML para Markdown (se existir)
         const markdown = codeHtml ? htmlToMarkdown(codeHtml) : null
 
         // Upload da capa para o Vercel Blob
         const timestamp = Date.now()
         const filename = `post-cover-${session.user.id}-${timestamp}`
-        
-        const blob = await put(filename, coverFile, {
-            access: 'public',
+
+        let blob
+
+        logger.info('upload de capa', {
+            filename,
+            title
         })
 
+        if (!tracer || !tracer.wrap) {
+            blob = await put(filename, coverFile, {
+                access: 'public',
+            })
+        } else {
+            await (tracer.wrap('image.upload', {
+                'span.kind': 'client',
+                'upload.provider': 'vercel',
+                'upload.filename': filename,
+                'upload.filesize': coverFile.size,
+                'upload.filetype': coverFile.type
+            }, async () => {
+                blob = await put(filename, coverFile, {
+                    access: 'public',
+                })
+            })())
+        }
+
+        logger.info('upload de capa concluído', {
+            filename,
+            title,
+            url: blob.url
+        })
         const coverUrl = blob.url
 
         // Gerar slug a partir do título
@@ -84,9 +111,9 @@ export async function POST(request) {
         const existingPost = await db.post.findUnique({
             where: { slug }
         })
-        
+
         if (existingPost) {
-            logger.error("Tentativa de criar post com slug duplicado!", {slug})
+            logger.error("Tentativa de criar post com slug duplicado!", { slug })
             throw new Error(`Já existe um post com o slug "${slug}"`)
         }
 

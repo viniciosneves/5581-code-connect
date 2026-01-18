@@ -1,6 +1,29 @@
 import { createLogger, format, transports } from 'winston';
 import Transport from 'winston-transport'
 
+const tracer = global.__tracer__
+
+function getTraceContext() {
+
+  if (!tracer) {
+    return {}
+  }
+
+  const span = tracer.scope().active()
+
+  if (!span) {
+    return {}
+  }
+
+  const context = span.context()
+
+  return {
+    'dd.trace_id': context.toTraceId(),
+    'dd.span_id': context.toSpanId(),
+  }
+
+}
+
 class DatadogTransport extends Transport {
   constructor(opts = {}) {
     super(opts);
@@ -50,7 +73,13 @@ const logger = createLogger({
   format: format.combine(
     format.timestamp('YYYY-MM-DDTHH:mm:ss.sssZ'),
     format.errors({ stack: true }),
-    format.json()
+    format.json(),
+    format((info) => {
+      return {
+        ...info,
+        ...getTraceContext()
+      }
+    })()
   ),
   defaultMeta: {
     service: 'code-connect',
