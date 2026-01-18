@@ -11,7 +11,7 @@ import logger from "@/logger";
 
 export async function incrementThumbsUp(post) {
 
-    logger.debug('Incrementando o like do post', { postId: post.id, slug: post.slug })
+    logger.info('Incrementando o like do post', { postId: post.id, slug: post.slug })
 
     await db.post.update({
         where: {
