@@ -1,5 +1,6 @@
 import { datadogRum } from '@datadog/browser-rum';
 import { reactPlugin } from '@datadog/browser-rum-react';
+import { datadogLogs } from '@datadog/browser-logs';
 
 let isInitialized = false
 
@@ -32,6 +33,16 @@ export function initDatadog() {
         trackUserInteractions: true,
         trackResources: true,
         trackLongTasks: true,
+    });
+
+    datadogLogs.init({
+        clientToken: 'pub1dfec8d9eaaed071bcd93cc3e671c38d',
+        // `site` refers to the Datadog site parameter of your organization
+        // see https://docs.datadoghq.com/getting_started/site/
+        site: 'datadoghq.eu',
+        forwardErrorsToLogs: true,
+        sessionSampleRate: 100,
+        forwardConsoleLogs: 'all'
     });
 
     datadogRum.startSessionReplayRecording()
