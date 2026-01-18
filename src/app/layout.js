@@ -5,6 +5,7 @@ import './globals.css'
 import { SearchForm } from '@/components/SearchForm'
 import { AuthProvider } from '@/components/AuthProvider'
 import { ToastProvider } from '@/components/ToastProvider'
+import { DatadogBrowerRum } from '@/datadog/DatadogBrowerRum'
 
 export const metadata = {
   title: 'Code Connect',
@@ -26,6 +27,7 @@ export default function RootLayout({ children }) {
             {children}
           </ToastProvider>
         </AuthProvider>
+        <DatadogBrowerRum />
       </body>
     </html>
   )
